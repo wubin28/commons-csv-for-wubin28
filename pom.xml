@@ -203,6 +203,10 @@
               <inputExclude>src/test/resources/org/apache/commons/csv/CSV-290/psql.tsv</inputExclude>
               <!-- Copilot session dialog files -->
               <inputExclude>dialogs/**</inputExclude>
+              <!-- OpenSpec tool-generated files (not project source) -->
+              <inputExclude>openspec/**</inputExclude>
+              <!-- Payroll kata test CSV data files -->
+              <inputExclude>src/test/resources/payroll/**</inputExclude>
             </inputExcludes>
           </configuration>
         </plugin>
