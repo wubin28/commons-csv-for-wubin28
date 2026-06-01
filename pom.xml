@@ -197,6 +197,8 @@
               <inputExclude>src/test/resources/org/apache/commons/csv/CSV-290/psql.tsv</inputExclude>
               <!-- Copilot session dialog files -->
               <inputExclude>dialogs/**</inputExclude>
+              <!-- Kata sub-project: separate Maven project, not part of Apache Commons CSV -->
+              <inputExclude>payroll-csv-processor/**</inputExclude>
             </inputExcludes>
           </configuration>
         </plugin>
