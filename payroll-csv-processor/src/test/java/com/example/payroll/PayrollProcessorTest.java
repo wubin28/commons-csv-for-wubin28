@@ -195,6 +195,71 @@ class PayrollProcessorTest {
         assertEquals(new BigDecimal("12000.00"), salaries.get("EMP-001"));
     }
 
+    // ── Scenario 7 (SP-6): 员工部门存在但无对应奖金规则 → 奖金为 0 ─────────────
+    @Test
+    void processPayroll_whenDepartmentHasNoBonusRule_bonusIsZero(
+            @TempDir Path tempDir) throws Exception {
+
+        String employeesCsv = "工号,姓名,部门,基本工资,入职日期\n"
+                + "EMP-001,张三,财务部,10000.00,2020-01-01\n";
+        String bonusRulesCsv = "部门,绩效等级,奖金比例\n技术部,A,20\n";
+        String attendanceCsv = "工号,出勤天数,标准工作日\nEMP-001,22,22\n";
+
+        Path employeesPath = tempDir.resolve("employees.csv");
+        Path bonusRulesPath = tempDir.resolve("bonus_rules.csv");
+        Path attendancePath = tempDir.resolve("attendance.csv");
+        Files.writeString(employeesPath, employeesCsv, StandardCharsets.UTF_8);
+        Files.writeString(bonusRulesPath, bonusRulesCsv, StandardCharsets.UTF_8);
+        Files.writeString(attendancePath, attendanceCsv, StandardCharsets.UTF_8);
+
+        Path outputDir = tempDir.resolve("output");
+        Files.createDirectories(outputDir);
+
+        PayrollProcessor processor = new PayrollProcessor();
+        ProcessingSummary summary = processor.process(
+                employeesPath, bonusRulesPath, attendancePath, "2026-05", outputDir);
+
+        assertEquals(1, summary.getProcessedCount());
+        Path payrollFile = outputDir.resolve("payroll_2026_05.csv");
+        Map<String, BigDecimal> bonuses = parsePayrollBonuses(payrollFile);
+        Map<String, BigDecimal> salaries = parsePayrollSalaries(payrollFile);
+        assertEquals(new BigDecimal("0.00"), bonuses.get("EMP-001"));
+        assertEquals(new BigDecimal("10000.00"), salaries.get("EMP-001"));
+    }
+
+    // ── Scenario 8 (SP-7): 同部门存在重复奖金规则 → 取第一条 ────────────────────
+    @Test
+    void processPayroll_whenDuplicateBonusRulesExist_usesFirstRule(
+            @TempDir Path tempDir) throws Exception {
+
+        String employeesCsv = "工号,姓名,部门,基本工资,入职日期\n"
+                + "EMP-001,张三,技术部,10000.00,2020-01-01\n";
+        String bonusRulesCsv = "部门,绩效等级,奖金比例\n"
+                + "技术部,A,20\n"
+                + "技术部,B,10\n";
+        String attendanceCsv = "工号,出勤天数,标准工作日\nEMP-001,22,22\n";
+
+        Path employeesPath = tempDir.resolve("employees.csv");
+        Path bonusRulesPath = tempDir.resolve("bonus_rules.csv");
+        Path attendancePath = tempDir.resolve("attendance.csv");
+        Files.writeString(employeesPath, employeesCsv, StandardCharsets.UTF_8);
+        Files.writeString(bonusRulesPath, bonusRulesCsv, StandardCharsets.UTF_8);
+        Files.writeString(attendancePath, attendanceCsv, StandardCharsets.UTF_8);
+
+        Path outputDir = tempDir.resolve("output");
+        Files.createDirectories(outputDir);
+
+        PayrollProcessor processor = new PayrollProcessor();
+        processor.process(employeesPath, bonusRulesPath, attendancePath, "2026-05", outputDir);
+
+        // First rule (rate=20) wins: 10000 * 20% = 2000.00
+        Path payrollFile = outputDir.resolve("payroll_2026_05.csv");
+        Map<String, BigDecimal> bonuses = parsePayrollBonuses(payrollFile);
+        Map<String, BigDecimal> salaries = parsePayrollSalaries(payrollFile);
+        assertEquals(new BigDecimal("2000.00"), bonuses.get("EMP-001"));
+        assertEquals(new BigDecimal("12000.00"), salaries.get("EMP-001"));
+    }
+
     // ── Helper: parse 应发工资 column from payroll CSV ─────────────────────────
     private Map<String, BigDecimal> parsePayrollSalaries(final Path payrollFile) throws Exception {
         return parsePayrollColumn(payrollFile, "应发工资");

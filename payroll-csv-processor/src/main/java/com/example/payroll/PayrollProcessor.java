@@ -14,6 +14,7 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.Reader;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -173,9 +174,9 @@ public class PayrollProcessor {
                         r.getEmployeeId(),
                         r.getName(),
                         r.getDepartment(),
-                        r.getBaseSalary().setScale(2),
-                        r.getBonus().setScale(2),
-                        r.getTotalSalary().setScale(2));
+                        r.getBaseSalary().setScale(2, RoundingMode.HALF_UP),
+                        r.getBonus().setScale(2, RoundingMode.HALF_UP),
+                        r.getTotalSalary().setScale(2, RoundingMode.HALF_UP));
             }
         }
     }
@@ -205,9 +206,9 @@ public class PayrollProcessor {
                 printer.printRecord(
                         entry.getKey(),
                         deptCounts.get(entry.getKey()),
-                        totals[0].setScale(2),
-                        totals[1].setScale(2),
-                        totals[2].setScale(2));
+                        totals[0].setScale(2, RoundingMode.HALF_UP),
+                        totals[1].setScale(2, RoundingMode.HALF_UP),
+                        totals[2].setScale(2, RoundingMode.HALF_UP));
             }
         }
     }
