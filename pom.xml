@@ -199,6 +199,7 @@
               <inputExclude>CLAUDE.md</inputExclude>
               <inputExclude>openspec/**</inputExclude>
               <inputExclude>dialogs/**</inputExclude>
+              <inputExclude>payroll-csv-processor/**</inputExclude>
             </inputExcludes>
           </configuration>
         </plugin>
