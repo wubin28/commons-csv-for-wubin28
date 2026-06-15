@@ -198,6 +198,7 @@
               <!-- Project tooling files that do not require Apache license headers -->
               <inputExclude>CLAUDE.md</inputExclude>
               <inputExclude>openspec/**</inputExclude>
+              <inputExclude>dialogs/**</inputExclude>
             </inputExcludes>
           </configuration>
         </plugin>
