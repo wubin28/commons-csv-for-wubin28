@@ -80,6 +80,8 @@ SHOW_LEGEND()
 @enduml
 ```
 
+![c4-dynamic-diagram-for-commons-csv](./c4-dynamic-diagram-for-commons-csv.png)
+
 ### 3.2 如何读这张图
 
 最值得盯住 5 到 8 步：
