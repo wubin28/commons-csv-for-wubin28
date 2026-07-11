@@ -26,3 +26,6 @@ buildNumber.properties
 # NetBeans files
 nb-configuration.xml
 nbactions.xml
+
+# class files
+**/*.class
