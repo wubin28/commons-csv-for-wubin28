@@ -1,7 +1,13 @@
-import java.io.FileReader;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
+import org.apache.commons.io.input.BOMInputStream;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -14,7 +20,9 @@ public class ParseExcelCsvMain {
             System.exit(1);
         }
 
-        try (Reader in = new FileReader(args[0]);
+        try (InputStream fis = Files.newInputStream(Paths.get(args[0]));
+                BOMInputStream bomIn = BOMInputStream.builder().setInputStream(fis).get();
+                Reader in = new InputStreamReader(bomIn, StandardCharsets.UTF_8);
                 CSVParser parser = CSVFormat.EXCEL.builder()
                         .setHeader()
                         .setSkipHeaderRecord(true)
