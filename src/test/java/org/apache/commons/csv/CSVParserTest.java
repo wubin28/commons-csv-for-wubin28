@@ -84,6 +84,27 @@ class CSVParserTest {
     }
 
     @Test
+    void testAttachedHeaderSchemaRejectsUnknownHeaderWhenUnknownHeadersAreDisallowed() {
+        final CSVHeaderSchema schema = new CSVHeaderSchema(Arrays.asList("Last Name", "First Name", "Department"), false, true);
+        final CSVFormat format = CSVFormat.EXCEL.builder().setHeader().setSkipHeaderRecord(true).setHeaderSchema(schema).get();
+
+        final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> format.parse(new StringReader("Last Name,First Name,Department,Office\nDoe,Jane,Engineering,Taipei\n")));
+
+        assertTrue(exception.getMessage().contains("Office"));
+    }
+
+    @Test
+    void testAttachedHeaderSchemaAllowsUnknownHeaderWhenUnknownHeadersAreAllowed() throws IOException {
+        final CSVHeaderSchema schema = new CSVHeaderSchema(Arrays.asList("Last Name", "First Name", "Department"), true, true);
+        final CSVFormat format = CSVFormat.EXCEL.builder().setHeader().setSkipHeaderRecord(true).setHeaderSchema(schema).get();
+
+        try (CSVParser parser = format.parse(new StringReader("Last Name,First Name,Department,Office\nDoe,Jane,Engineering,Taipei\n"))) {
+            assertEquals(1, parser.getRecords().size());
+        }
+    }
+
+    @Test
     void testNoHeaderSchemaRetainsAutomaticHeaderBehaviour() throws IOException {
         final CSVFormat format = CSVFormat.EXCEL.builder().setHeader().setSkipHeaderRecord(true).get();
 

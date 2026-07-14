@@ -670,6 +670,13 @@ public final class CSVParser implements Iterable<CSVRecord>, Closeable {
         if (!missingHeaders.isEmpty()) {
             throw new IllegalArgumentException("Missing required headers: " + missingHeaders);
         }
+        if (!headerSchema.getAllowUnknownHeaders() && headerMap != null) {
+            for (final String header : headerMap.keySet()) {
+                if (!headerSchema.getRequiredHeaders().contains(header)) {
+                    throw new IllegalArgumentException("Unknown header: " + header);
+                }
+            }
+        }
     }
 
     /**
