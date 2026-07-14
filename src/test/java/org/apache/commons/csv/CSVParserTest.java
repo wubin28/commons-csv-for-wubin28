@@ -73,6 +73,25 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class CSVParserTest {
 
+    @Test
+    void testAttachedHeaderSchemaAllowsKnownGoodHeaders() throws IOException {
+        final CSVHeaderSchema schema = new CSVHeaderSchema(Arrays.asList("Last Name", "First Name", "Department"), false, true);
+        final CSVFormat format = CSVFormat.EXCEL.builder().setHeader().setSkipHeaderRecord(true).setHeaderSchema(schema).get();
+
+        try (CSVParser parser = format.parse(new StringReader("Last Name,First Name,Department\nDoe,Jane,Engineering\n"))) {
+            assertEquals(1, parser.getRecords().size());
+        }
+    }
+
+    @Test
+    void testNoHeaderSchemaRetainsAutomaticHeaderBehaviour() throws IOException {
+        final CSVFormat format = CSVFormat.EXCEL.builder().setHeader().setSkipHeaderRecord(true).get();
+
+        try (CSVParser parser = format.parse(new StringReader("Last Name,First Name,Department\nDoe,Jane,Engineering\n"))) {
+            assertEquals(1, parser.getRecords().size());
+        }
+    }
+
     private static final CSVFormat EXCEL_WITH_HEADER = CSVFormat.EXCEL.withHeader();
 
     private static final Charset UTF_8 = StandardCharsets.UTF_8;

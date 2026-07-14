@@ -245,6 +245,8 @@ public final class CSVFormat implements Serializable {
 
         private String[] headers;
 
+        private CSVHeaderSchema headerSchema;
+
         private boolean ignoreEmptyLines;
 
         private boolean ignoreHeaderCase;
@@ -287,6 +289,7 @@ public final class CSVFormat implements Serializable {
             this.escapeCharacter = csvFormat.escapeCharacter;
             this.headerComments = csvFormat.headerComments;
             this.headers = csvFormat.headers;
+            this.headerSchema = csvFormat.headerSchema;
             this.ignoreEmptyLines = csvFormat.ignoreEmptyLines;
             this.ignoreHeaderCase = csvFormat.ignoreHeaderCase;
             this.ignoreSurroundingSpaces = csvFormat.ignoreSurroundingSpaces;
@@ -620,6 +623,17 @@ public final class CSVFormat implements Serializable {
          */
         public Builder setHeader(final String... header) {
             this.headers = CSVFormat.clone(header);
+            return this;
+        }
+
+        /**
+         * Sets the header schema for parsing input header records.
+         *
+         * @param headerSchema the header schema, {@code null} to disable it.
+         * @return This instance.
+         */
+        public Builder setHeaderSchema(final CSVHeaderSchema headerSchema) {
+            this.headerSchema = headerSchema;
             return this;
         }
 
@@ -1568,6 +1582,9 @@ public final class CSVFormat implements Serializable {
     /** Array of header column names. */
     private final String[] headers;
 
+    /** Header schema for parsing input header records. */
+    private final CSVHeaderSchema headerSchema;
+
     /** Array of header comment lines. */
     private final String[] headerComments;
 
@@ -1622,6 +1639,7 @@ public final class CSVFormat implements Serializable {
         this.escapeCharacter = builder.escapeCharacter;
         this.headerComments = builder.headerComments;
         this.headers = builder.headers;
+        this.headerSchema = builder.headerSchema;
         this.ignoreEmptyLines = builder.ignoreEmptyLines;
         this.ignoreHeaderCase = builder.ignoreHeaderCase;
         this.ignoreSurroundingSpaces = builder.ignoreSurroundingSpaces;
@@ -1855,6 +1873,15 @@ public final class CSVFormat implements Serializable {
      */
     public String[] getHeader() {
         return headers != null ? headers.clone() : null;
+    }
+
+    /**
+     * Gets the header schema.
+     *
+     * @return the header schema, or {@code null} if disabled.
+     */
+    public CSVHeaderSchema getHeaderSchema() {
+        return headerSchema;
     }
 
     /**
