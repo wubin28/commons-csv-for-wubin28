@@ -66,4 +66,46 @@ class CSVHeaderSchemaTest {
 
         assertTrue(exception.getMessage().contains("Department"));
     }
+
+    @Test
+    void testReorderedDeclaredHeadersFailDuringParserConstructionWhenOrderIsEnforced() {
+        final CSVHeaderSchema schema = new CSVHeaderSchema(Arrays.asList("Last Name", "First Name", "Department"), false, true);
+        final CSVFormat format = CSVFormat.EXCEL.builder().setHeader().setSkipHeaderRecord(true).setHeaderSchema(schema).get();
+
+        final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> format.parse(new StringReader("First Name,Last Name,Department\nJane,Doe,Engineering\n")));
+
+        assertTrue(exception.getMessage().toLowerCase().contains("order"));
+    }
+
+    @Test
+    void testReorderedDeclaredHeadersAreAcceptedWhenOrderIsNotEnforced() throws Exception {
+        final CSVHeaderSchema schema = new CSVHeaderSchema(Arrays.asList("Last Name", "First Name", "Department"), false, false);
+        final CSVFormat format = CSVFormat.EXCEL.builder().setHeader().setSkipHeaderRecord(true).setHeaderSchema(schema).get();
+
+        try (CSVParser parser = format.parse(new StringReader("First Name,Last Name,Department\nJane,Doe,Engineering\n"))) {
+            assertEquals(1, parser.getRecords().size());
+        }
+    }
+
+    @Test
+    void testReorderedDeclaredHeadersFailWhenUnknownHeadersAreAllowedAndOrderIsEnforced() {
+        final CSVHeaderSchema schema = new CSVHeaderSchema(Arrays.asList("Last Name", "First Name", "Department"), true, true);
+        final CSVFormat format = CSVFormat.EXCEL.builder().setHeader().setSkipHeaderRecord(true).setHeaderSchema(schema).get();
+
+        final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> format.parse(new StringReader("First Name,Office,Last Name,Department\nJane,101,Doe,Engineering\n")));
+
+        assertTrue(exception.getMessage().toLowerCase().contains("order"));
+    }
+
+    @Test
+    void testUnknownHeadersMayBeInterspersedWhenDeclaredHeadersRetainTheirOrder() throws Exception {
+        final CSVHeaderSchema schema = new CSVHeaderSchema(Arrays.asList("Last Name", "First Name", "Department"), true, true);
+        final CSVFormat format = CSVFormat.EXCEL.builder().setHeader().setSkipHeaderRecord(true).setHeaderSchema(schema).get();
+
+        try (CSVParser parser = format.parse(new StringReader("Last Name,Office,First Name,Department\nDoe,101,Jane,Engineering\n"))) {
+            assertEquals(1, parser.getRecords().size());
+        }
+    }
 }
