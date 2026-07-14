@@ -651,8 +651,25 @@ public final class CSVParser implements Iterable<CSVRecord>, Closeable {
                 }
             }
         }
+        validateRequiredHeaders(headerMap);
         // Make header names Collection immutable
         return new Headers(headerMap, headerNames == null ? Collections.emptyList() : Collections.unmodifiableList(headerNames));
+    }
+
+    private void validateRequiredHeaders(final Map<String, Integer> headerMap) {
+        final CSVHeaderSchema headerSchema = format.getHeaderSchema();
+        if (headerSchema == null) {
+            return;
+        }
+        final List<String> missingHeaders = new ArrayList<>();
+        for (final String requiredHeader : headerSchema.getRequiredHeaders()) {
+            if (headerMap == null || !headerMap.containsKey(requiredHeader)) {
+                missingHeaders.add(requiredHeader);
+            }
+        }
+        if (!missingHeaders.isEmpty()) {
+            throw new IllegalArgumentException("Missing required headers: " + missingHeaders);
+        }
     }
 
     /**

@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.StringReader;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -53,5 +54,16 @@ class CSVHeaderSchemaTest {
         assertFalse(schema.getAllowUnknownHeaders());
         assertTrue(schema.getEnforceHeaderOrder());
         assertSame(schema, CSVFormat.EXCEL.builder().setHeaderSchema(schema).get().getHeaderSchema());
+    }
+
+    @Test
+    void testMissingRequiredHeaderFailsDuringParserConstruction() {
+        final CSVHeaderSchema schema = new CSVHeaderSchema(Arrays.asList("Last Name", "First Name", "Department"), false, true);
+        final CSVFormat format = CSVFormat.EXCEL.builder().setHeader().setSkipHeaderRecord(true).setHeaderSchema(schema).get();
+
+        final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> format.parse(new StringReader("Last Name,First Name\nDoe,Jane\n")));
+
+        assertTrue(exception.getMessage().contains("Department"));
     }
 }
