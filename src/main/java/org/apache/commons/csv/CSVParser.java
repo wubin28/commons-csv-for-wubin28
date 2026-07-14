@@ -651,19 +651,19 @@ public final class CSVParser implements Iterable<CSVRecord>, Closeable {
                 }
             }
         }
-        validateRequiredHeaders(headerMap);
+        validateRequiredHeaders(headerNames == null ? Collections.emptyList() : headerNames);
         // Make header names Collection immutable
         return new Headers(headerMap, headerNames == null ? Collections.emptyList() : Collections.unmodifiableList(headerNames));
     }
 
-    private void validateRequiredHeaders(final Map<String, Integer> headerMap) {
+    private void validateRequiredHeaders(final List<String> headerNames) {
         final CSVHeaderSchema headerSchema = format.getHeaderSchema();
         if (headerSchema == null) {
             return;
         }
         final List<String> missingHeaders = new ArrayList<>();
         for (final String requiredHeader : headerSchema.getRequiredHeaders()) {
-            if (headerMap == null || !headerMap.containsKey(requiredHeader)) {
+            if (!headerNames.contains(requiredHeader)) {
                 missingHeaders.add(requiredHeader);
             }
         }
@@ -672,7 +672,7 @@ public final class CSVParser implements Iterable<CSVRecord>, Closeable {
         }
         if (headerSchema.getEnforceHeaderOrder() && headerSchema.getAllowUnknownHeaders()) {
             int requiredHeaderIndex = 0;
-            for (final String header : headerMap.keySet()) {
+            for (final String header : headerNames) {
                 if (headerSchema.getRequiredHeaders().contains(header)) {
                     if (!headerSchema.getRequiredHeaders().get(requiredHeaderIndex).equals(header)) {
                         throw new IllegalArgumentException("Header order violation");
@@ -681,15 +681,15 @@ public final class CSVParser implements Iterable<CSVRecord>, Closeable {
                 }
             }
         }
-        if (!headerSchema.getAllowUnknownHeaders() && headerMap != null) {
-            for (final String header : headerMap.keySet()) {
+        if (!headerSchema.getAllowUnknownHeaders()) {
+            for (final String header : headerNames) {
                 if (!headerSchema.getRequiredHeaders().contains(header)) {
                     throw new IllegalArgumentException("Unknown header: " + header);
                 }
             }
         }
         if (headerSchema.getEnforceHeaderOrder() && !headerSchema.getAllowUnknownHeaders()
-                && !headerSchema.getRequiredHeaders().equals(new ArrayList<>(headerMap.keySet()))) {
+                && !headerSchema.getRequiredHeaders().equals(headerNames)) {
             throw new IllegalArgumentException("Header order violation");
         }
     }
